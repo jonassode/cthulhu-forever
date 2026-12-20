@@ -730,6 +730,10 @@ const testCode = `
       'Eldritch Horizon weapon skill uses the quickstart name and base value');
     eq(ARCHETYPES.filter(a => a.ages.includes('eldritch-horizon')).length, 10,
       'Eldritch Horizon provides all ten quickstart archetypes');
+    const ehArchetypes = ARCHETYPES.filter(a => a.ages.includes('eldritch-horizon'));
+    eq(ehArchetypes.every(a =>
+      [...a.archetypeSkills, ...a.optionalSkills].every(s => s.name in ELDRITCH_HORIZON_SKILLS)
+    ), true, 'Every Eldritch Horizon archetype skill exists in the game skill table');
   }
 
   // 5b.8  Age of Revolutions era
@@ -1104,6 +1108,8 @@ const testCode = `
   {
     resetState(); state.age = 'eldritch-horizon'; state.upbringing = 'normal';
     state.archetype = 'politician_ceo_eh';
+    ensureBondsCount();
+    eq(state.bonds[0].type, 'community', 'Politician / CEO automatically receives its required community bond');
     const firstCommunity = { name: 'Corporate board', type: 'community', bonusSpent: 0, currentScore: null };
     const secondCommunity = { name: 'Political network', type: 'community', bonusSpent: 0, currentScore: null };
     state.bonds = [firstCommunity, secondCommunity];

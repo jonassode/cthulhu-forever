@@ -445,6 +445,10 @@ function createEmptyBond() {
   return { name: '', type: null, bonusSpent: 0, currentScore: null, setToOne: false, upbringingReduction: 0 };
 }
 
+function createPoliticianCeoCommunityBond(bond = null) {
+  return { ...(bond || createEmptyBond()), type: 'community' };
+}
+
 function createHunterGathererClanBond() {
   const cha = getOrigAttrValue('CHA') || 0;
   return {
@@ -495,7 +499,14 @@ function isAgriculturalLeaderBond(bond) {
 }
 
 function hasLockedCommunityBondType(bond) {
-  return isHunterGathererClanBond(bond) || isAgriculturalLeaderBond(bond);
+  return isHunterGathererClanBond(bond) || isAgriculturalLeaderBond(bond) || isPoliticianCeoCommunityBond(bond);
+}
+
+function isPoliticianCeoCommunityBond(bond) {
+  return !!bond &&
+    state.archetype === 'politician_ceo_eh' &&
+    bond === state.bonds[0] &&
+    bond.type === 'community';
 }
 
 // Ensure state.bonds array has the correct length
@@ -508,6 +519,8 @@ function ensureBondsCount() {
       state.bonds.push(createHunterGathererClanBond());
     } else if (hasFixedAgriculturalLeaderBond() && index === 0) {
       state.bonds.push(createAgriculturalLeaderBond());
+    } else if (state.archetype === 'politician_ceo_eh' && index === 0) {
+      state.bonds.push(createPoliticianCeoCommunityBond());
     } else {
       state.bonds.push(createEmptyBond());
     }
@@ -518,6 +531,8 @@ function ensureBondsCount() {
     state.bonds[0] = createHunterGathererClanBond();
   } else if (hasFixedAgriculturalLeaderBond() && b0) {
     state.bonds[0] = createAgriculturalLeaderBond(b0);
+  } else if (state.archetype === 'politician_ceo_eh') {
+    state.bonds[0] = createPoliticianCeoCommunityBond(b0);
   }
 }
 
@@ -914,12 +929,6 @@ function hasHunterGathererResources() {
   return state.age === 'stone' && state.lifestyle === 'hunter_gatherer';
 }
 
-function hasPoliticianCeoCommunityBond(bond) {
-  return state.archetype === 'politician_ceo_eh' &&
-    bond?.type === 'community' &&
-    bond === state.bonds.find(item => item?.type === 'community');
-}
-
 function getEffectiveResources() {
   const arch = getArchetype();
   if (!arch) return 0;
@@ -981,7 +990,7 @@ function getBondPreReductionValue(bond) {
       // Community bond: base is Resources÷2 rounded up, bonus per SKILL.md
       const base = isAgriculturalLeaderBond(bond)
         ? Math.max(12, getCommunityBondBaseValue())
-        : hasPoliticianCeoCommunityBond(bond)
+        : isPoliticianCeoCommunityBond(bond)
           ? 12
           : getCommunityBondBaseValue();
       const n = bond.bonusSpent || 0;
