@@ -720,6 +720,18 @@ const testCode = `
       'Future adversity skills: First Aid, Military Training (Type), Planet/Station Lore (Type), Survival (Type)');
   }
 
+  // 5b.7a  Eldritch Horizon game
+  {
+    const ELDRITCH_ADVERSITY = ['First Aid', 'Military Training (Type)', 'Planet/Station Lore (Type)', 'Survival (Type)'];
+    resetState(); state.age = 'eldritch-horizon';
+    arrEq(getAdversitySkills(), ELDRITCH_ADVERSITY,
+      'Eldritch Horizon adversity skills match the quickstart');
+    eq(getCurrentSkills()['Firearms/Beam Weapons'], 20,
+      'Eldritch Horizon weapon skill uses the quickstart name and base value');
+    eq(ARCHETYPES.filter(a => a.ages.includes('eldritch-horizon')).length, 10,
+      'Eldritch Horizon provides all ten quickstart archetypes');
+  }
+
   // 5b.8  Age of Revolutions era
   {
     const REVOLUTIONS_ADVERSITY = ['Carouse', 'First Aid', 'Scavenge', 'Survival (Type)'];
@@ -1086,6 +1098,19 @@ const testCode = `
     // ceil(9/2) = 5
     eq(getBondEffectiveValue(comBond), 5,
       'Community bond: ceil(Resources(9)/2) = 5 after 1 resource pick');
+  }
+
+  // 7.6a  Eldritch Horizon Politician / CEO begins with one 12-point community bond
+  {
+    resetState(); state.age = 'eldritch-horizon'; state.upbringing = 'normal';
+    state.archetype = 'politician_ceo_eh';
+    const firstCommunity = { name: 'Corporate board', type: 'community', bonusSpent: 0, currentScore: null };
+    const secondCommunity = { name: 'Political network', type: 'community', bonusSpent: 0, currentScore: null };
+    state.bonds = [firstCommunity, secondCommunity];
+    eq(getEffectiveResources(), 5, 'Eldritch Horizon Politician / CEO resources = 5');
+    eq(getEffectiveBondsCount(), 4, 'Eldritch Horizon Politician / CEO bond count = 4');
+    eq(getBondEffectiveValue(firstCommunity), 12, 'Politician / CEO first community bond starts at 12');
+    eq(getBondEffectiveValue(secondCommunity), 3, 'Politician / CEO other community bonds use Resources / 2');
   }
 
   // ── Suite 7b: Community Bond Status Labels ───────────────────────────────────

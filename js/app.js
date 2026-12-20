@@ -8,7 +8,7 @@ const state = {
   currentTab: 'character-creator',  // 'character-creator' | 'my-characters' | 'about'
   currentStep: 1,
   playMode: false,    // true = character sheet only view
-  age: null,          // 'jazz' | 'modern' | 'coldwar' | 'victorian' | 'ww1' | 'ww2' | 'future' | 'medieval' | 'classical' | 'revolutions' | 'sails' | 'elizabethan' | 'alazrad' | 'apocthulhu' | 'stone'
+  age: null,          // 'jazz' | 'modern' | 'coldwar' | 'victorian' | 'ww1' | 'ww2' | 'future' | 'medieval' | 'classical' | 'revolutions' | 'sails' | 'elizabethan' | 'alazrad' | 'apocthulhu' | 'stone' | 'eldritch-horizon'
 
   attrMode: 'rolling',  // 'rolling' | 'points'
   pointsAttr: {         // points-based allocation values (used when attrMode === 'points')
@@ -126,7 +126,7 @@ let _lastSavedCharacterSignature = null;
 
 const CHARACTER_LIBRARY_STORAGE_KEY = 'cthulhu-forever.characters.v1';
 const IMPORT_FAILURE_REASSURANCE = "But don't worry your character is safe in local storage.";
-const ERA_ORDER = ['jazz', 'modern', 'victorian', 'coldwar', 'ww1', 'ww2', 'future', 'medieval', 'classical', 'sails', 'revolutions', 'elizabethan', 'alazrad', 'stone', 'apocthulhu'];
+const ERA_ORDER = ['jazz', 'modern', 'victorian', 'coldwar', 'ww1', 'ww2', 'future', 'eldritch-horizon', 'medieval', 'classical', 'sails', 'revolutions', 'elizabethan', 'alazrad', 'stone', 'apocthulhu'];
 const ERA_LABELS = {
   jazz: 'Jazz Age',
   modern: 'Modern Age',
@@ -143,6 +143,7 @@ const ERA_LABELS = {
   alazrad: 'Age of Al-Azrad',
   stone: 'Stone Age',
   apocthulhu: 'Apocthulhu',
+  'eldritch-horizon': 'Eldritch Horizon',
 };
 
 // ── Utility ────────────────────────────────────────────────
@@ -420,6 +421,7 @@ function getSkillDescription(skillName) {
     : state.age === 'ww1' ? WWI_SKILL_DESCRIPTIONS
     : state.age === 'ww2' ? WWII_SKILL_DESCRIPTIONS
     : state.age === 'future' ? FUTURE_SKILL_DESCRIPTIONS
+    : state.age === 'eldritch-horizon' ? ELDRITCH_HORIZON_SKILL_DESCRIPTIONS
     : state.age === 'medieval' ? MEDIEVAL_SKILL_DESCRIPTIONS
     : state.age === 'classical' ? CLASSICAL_SKILL_DESCRIPTIONS
     : state.age === 'revolutions' ? REVOLUTIONS_SKILL_DESCRIPTIONS
@@ -813,6 +815,7 @@ function getCurrentSkills() {
   if (state.age === 'ww1')          return WWI_SKILLS;
   if (state.age === 'ww2')          return WWII_SKILLS;
   if (state.age === 'future')       return FUTURE_SKILLS;
+  if (state.age === 'eldritch-horizon') return ELDRITCH_HORIZON_SKILLS;
   if (state.age === 'medieval')     return MEDIEVAL_SKILLS;
   if (state.age === 'classical')    return CLASSICAL_SKILLS;
   if (state.age === 'revolutions')  return REVOLUTIONS_SKILLS;
@@ -911,6 +914,12 @@ function hasHunterGathererResources() {
   return state.age === 'stone' && state.lifestyle === 'hunter_gatherer';
 }
 
+function hasPoliticianCeoCommunityBond(bond) {
+  return state.archetype === 'politician_ceo_eh' &&
+    bond?.type === 'community' &&
+    bond === state.bonds.find(item => item?.type === 'community');
+}
+
 function getEffectiveResources() {
   const arch = getArchetype();
   if (!arch) return 0;
@@ -972,7 +981,9 @@ function getBondPreReductionValue(bond) {
       // Community bond: base is Resources÷2 rounded up, bonus per SKILL.md
       const base = isAgriculturalLeaderBond(bond)
         ? Math.max(12, getCommunityBondBaseValue())
-        : getCommunityBondBaseValue();
+        : hasPoliticianCeoCommunityBond(bond)
+          ? 12
+          : getCommunityBondBaseValue();
       const n = bond.bonusSpent || 0;
       const bonus = n > 0 ? 5 + (n - 1) * 2 : 0;
       value = base + bonus;
@@ -1146,6 +1157,8 @@ function getWeaponSkills() {
       return ['Artillery', 'Athletics', 'Firearms', 'Heavy Weapons', 'Melee Weapons', 'Military Science', 'Unarmed Combat'];
     case 'future':
       return ['Athletics', 'Firearms / Beam Weapons', 'Melee Weapons', 'Military Training (Type)', 'Unarmed Combat'];
+    case 'eldritch-horizon':
+      return ['Athletics', 'Firearms/Beam Weapons', 'Melee Weapons', 'Military Training (Type)', 'Unarmed Combat'];
     case 'medieval':
     case 'classical':
       return ['Athletics', 'Melee Weapons', 'Ranged Weapons', 'Siege Weapons', 'Unarmed Combat'];
@@ -1559,7 +1572,7 @@ function getAdversitySkills() {
   if (state.age === 'ww1' || state.age === 'ww2') {
     return ['First Aid', 'Regional Lore (Type)', 'Scavenge', 'Survival (Type)'];
   }
-  if (state.age === 'future') {
+  if (state.age === 'future' || state.age === 'eldritch-horizon') {
     return ['First Aid', 'Military Training (Type)', 'Planet/Station Lore (Type)', 'Survival (Type)'];
   }
   if (state.age === 'medieval' || state.age === 'classical' || state.age === 'elizabethan') {
@@ -1775,7 +1788,7 @@ let _expandedEra = null;
 function _eraAccordionItem(id, title, dates, desc, details) {
   const isSelected = state.age === id;
   const isOpen = _expandedEra === id;
-  const typeBadge = id === 'apocthulhu' ? 'Game' : 'Era';
+  const typeBadge = id === 'apocthulhu' || id === 'eldritch-horizon' ? 'Game' : 'Era';
   const selectLabel = typeBadge === 'Game' ? 'Select This Game' : 'Select This Era';
   const selectedLabel = typeBadge === 'Game' ? '✓ Game Selected' : '✓ Era Selected';
   return `
@@ -1838,6 +1851,9 @@ function renderStep1() {
       ${_eraAccordionItem('future', 'The Future', 'Far Future',
         'Humanity has spread across the stars — but the cosmos is vast and indifferent, and the ancient horrors did not stay behind.',
         ['Technology: AI, beam weapons, starships, zero-g', 'Tone: Cosmic horror, isolation, alien dread'])}
+      ${_eraAccordionItem('eldritch-horizon', 'Eldritch Horizon', '24th Century',
+        'Humanity has crossed the Solar System and built a fragile civilization among planets, stations, and distant colonies. Corporate ambition and cosmic terror meet on the frontier.',
+        ['Technology: AI, beam weapons, starships, zero-g', 'Tone: Corporate intrigue, frontier horror, deep-space dread'])}
       ${_eraAccordionItem('medieval', 'Medieval Era', '500–1500 CE',
         'A world of feudal lords, crusades, and superstition — beneath the mud and piety lurk horrors as old as the darkness between the stars.',
         ['Technology: Swords, bows, siege weapons, chirurgery', 'Tone: Folk horror, religious dread, cosmic mystery'])}
@@ -3573,7 +3589,7 @@ function buildCharSheetHtml() {
         <div class="sheet-meta">
           <span>Archetype <strong>${arch ? arch.name : '—'}</strong></span>
           <span>Age <strong id="sheet-age">${state.identity.characterAge}</strong></span>
-          <span><strong>${state.age === 'jazz' ? 'Jazz Age' : state.age === 'coldwar' ? 'Cold War' : state.age === 'victorian' ? 'Victorian Age' : state.age === 'ww1' ? 'World War I' : state.age === 'ww2' ? 'World War II' : state.age === 'future' ? 'The Future' : state.age === 'medieval' ? 'Medieval Era' : state.age === 'classical' ? 'Classical Era' : state.age === 'sails' ? 'Age of Sails' : state.age === 'revolutions' ? 'Age of Revolutions' : state.age === 'elizabethan' ? 'Elizabethan Age' : state.age === 'alazrad' ? 'Age of Al-Azrad' : state.age === 'apocthulhu' ? 'Apocthulhu' : state.age === 'stone' ? 'Stone Age' : 'Modern Age'}</strong></span>
+          <span><strong>${getEraLabel()}</strong></span>
           ${state.upbringing ? `<span>Upbringing: <strong>${state.upbringing === 'very_harsh' ? 'Very Harsh' : state.upbringing === 'harsh' ? 'Harsh' : state.upbringing === 'nightmarish' ? 'Nightmarish' : 'Normal'}</strong></span>` : ''}
         </div>
         <div style="display:flex;align-items:flex-start;gap:0.5rem;">
@@ -4582,6 +4598,7 @@ function exportToOriginalSheet() {
     ww1:         { name: 'Marcellus SC',        url: 'Marcellus+SC' },
     ww2:         { name: 'Special Elite',       url: 'Special+Elite' },
     future:      { name: 'Syne Mono',             url: 'Syne+Mono' },
+    'eldritch-horizon': { name: 'Orbitron',       url: 'Orbitron:wght@700' },
     medieval:    { name: 'Uncial Antiqua',      url: 'Uncial+Antiqua' },
     classical:   { name: 'Cinzel',             url: 'Cinzel:wght@700;900' },
     revolutions: { name: 'Libre Baskerville',  url: 'Libre+Baskerville:wght@700' },
@@ -5245,7 +5262,7 @@ function importFromJson(data, options = {}) {
     return;
   }
 
-  const VALID_ERAS = ['jazz', 'modern', 'coldwar', 'victorian', 'ww1', 'ww2', 'future', 'medieval', 'classical', 'revolutions', 'sails', 'elizabethan', 'alazrad', 'apocthulhu', 'stone'];
+  const VALID_ERAS = ['jazz', 'modern', 'coldwar', 'victorian', 'ww1', 'ww2', 'future', 'eldritch-horizon', 'medieval', 'classical', 'revolutions', 'sails', 'elizabethan', 'alazrad', 'apocthulhu', 'stone'];
   if (!data.age || !VALID_ERAS.includes(data.age)) {
     alert(`Invalid character data: missing or unknown era (age). ${IMPORT_FAILURE_REASSURANCE}`);
     return;
@@ -5320,7 +5337,7 @@ function importFromJsonV2(data, options = {}) {
 
   // Compute adjustments: getFinalSkillValue uses state.archetype (now set) with
   // empty skillPoints/adversityPoints, so it returns base + archetypeBonus.
-  const baseSkills = data.age === 'jazz' ? JAZZ_SKILLS : data.age === 'coldwar' ? COLD_WAR_SKILLS : data.age === 'victorian' ? VICTORIAN_SKILLS : data.age === 'ww1' ? WWI_SKILLS : data.age === 'ww2' ? WWII_SKILLS : data.age === 'future' ? FUTURE_SKILLS : data.age === 'medieval' ? MEDIEVAL_SKILLS : data.age === 'classical' ? CLASSICAL_SKILLS : data.age === 'sails' ? AGE_OF_SAILS_SKILLS : data.age === 'revolutions' ? REVOLUTIONS_SKILLS : data.age === 'elizabethan' ? ELIZABETHAN_SKILLS : data.age === 'alazrad' ? AL_AZRAD_SKILLS : data.age === 'apocthulhu' ? APOCTHULHU_SKILLS : data.age === 'stone' ? STONE_AGE_SKILLS : MODERN_SKILLS;
+  const baseSkills = data.age === 'jazz' ? JAZZ_SKILLS : data.age === 'coldwar' ? COLD_WAR_SKILLS : data.age === 'victorian' ? VICTORIAN_SKILLS : data.age === 'ww1' ? WWI_SKILLS : data.age === 'ww2' ? WWII_SKILLS : data.age === 'future' ? FUTURE_SKILLS : data.age === 'eldritch-horizon' ? ELDRITCH_HORIZON_SKILLS : data.age === 'medieval' ? MEDIEVAL_SKILLS : data.age === 'classical' ? CLASSICAL_SKILLS : data.age === 'sails' ? AGE_OF_SAILS_SKILLS : data.age === 'revolutions' ? REVOLUTIONS_SKILLS : data.age === 'elizabethan' ? ELIZABETHAN_SKILLS : data.age === 'alazrad' ? AL_AZRAD_SKILLS : data.age === 'apocthulhu' ? APOCTHULHU_SKILLS : data.age === 'stone' ? STONE_AGE_SKILLS : MODERN_SKILLS;
   state.skillEditAdjust = {};
   Object.keys(baseSkills).forEach(s => {
     const skillData = data.skills || {};

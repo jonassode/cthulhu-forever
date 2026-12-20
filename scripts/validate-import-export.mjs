@@ -24,7 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const fixturePath = path.join(ROOT, 'scripts/fixtures/sample-character.json');
 const stoneFixturePath = path.join(ROOT, 'scripts/fixtures/sample-stone-character.json');
-const VALID_ERAS = ['jazz', 'modern', 'coldwar', 'victorian', 'ww1', 'ww2', 'future', 'medieval', 'classical', 'revolutions', 'sails', 'elizabethan', 'alazrad', 'apocthulhu', 'stone'];
+const VALID_ERAS = ['jazz', 'modern', 'coldwar', 'victorian', 'ww1', 'ww2', 'future', 'eldritch-horizon', 'medieval', 'classical', 'revolutions', 'sails', 'elizabethan', 'alazrad', 'apocthulhu', 'stone'];
 
 // ── Load fixture ─────────────────────────────────────────────
 function loadFixture(filePath) {
