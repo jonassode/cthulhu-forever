@@ -342,6 +342,14 @@ const EXPECTED_FUTURE = {
   'Zero-G Maneuvering':           0,
 };
 
+const EXPECTED_ELDRITCH_HORIZON = {
+  ...EXPECTED_FUTURE,
+  'Firearms/Beam Weapons': EXPECTED_FUTURE['Firearms / Beam Weapons'],
+  'Xenoarchaeology': EXPECTED_FUTURE['Xenoarcheology'],
+};
+delete EXPECTED_ELDRITCH_HORIZON['Firearms / Beam Weapons'];
+delete EXPECTED_ELDRITCH_HORIZON['Xenoarcheology'];
+
 
 const EXPECTED_MEDIEVAL = {
   'Alchemy':                         0,
@@ -697,6 +705,7 @@ const victorianActual = extractObject('VICTORIAN_SKILLS');
 const wwiActual = extractObject('WWI_SKILLS');
 const wwiiActual = extractObject('WWII_SKILLS');
 const futureActual = extractObject('FUTURE_SKILLS');
+const eldritchHorizonActual = extractObject('ELDRITCH_HORIZON_SKILLS');
 const medievalActual = extractObject('MEDIEVAL_SKILLS');
 const classicalActual = extractObject('CLASSICAL_SKILLS');
 const revolutionsActual = extractObject('REVOLUTIONS_SKILLS');
@@ -711,6 +720,7 @@ const victorianOk = compareTables('Victorian skills', EXPECTED_VICTORIAN, victor
 const wwiOk = compareTables('WWI skills', EXPECTED_WWI, wwiActual);
 const wwiiOk = compareTables('WWII skills', EXPECTED_WWII, wwiiActual);
 const futureOk = compareTables('Future skills', EXPECTED_FUTURE, futureActual);
+const eldritchHorizonOk = compareTables('Eldritch Horizon skills', EXPECTED_ELDRITCH_HORIZON, eldritchHorizonActual);
 const medievalOk = compareTables('Medieval skills', EXPECTED_MEDIEVAL, medievalActual);
 const classicalOk = compareTables('Classical skills', EXPECTED_CLASSICAL, classicalActual);
 const revolutionsOk = compareTables('Revolutions skills', EXPECTED_REVOLUTIONS, revolutionsActual);
@@ -718,7 +728,7 @@ const ageOfSailsOk = compareTables('Age of Sails skills', EXPECTED_AGE_OF_SAILS,
 const elizabethanOk = compareTables('Elizabethan skills', EXPECTED_ELIZABETHAN, elizabethanActual);
 const alAzradOk = compareTables('Age of Al-Azrad skills', EXPECTED_AL_AZRAD, alAzradActual);
 
-if (!jazzOk || !modernOk || !coldWarOk || !victorianOk || !wwiOk || !wwiiOk || !futureOk || !medievalOk || !classicalOk || !revolutionsOk || !ageOfSailsOk || !elizabethanOk || !alAzradOk) {
+if (!jazzOk || !modernOk || !coldWarOk || !victorianOk || !wwiOk || !wwiiOk || !futureOk || !eldritchHorizonOk || !medievalOk || !classicalOk || !revolutionsOk || !ageOfSailsOk || !elizabethanOk || !alAzradOk) {
   process.exit(1);
 }
 
