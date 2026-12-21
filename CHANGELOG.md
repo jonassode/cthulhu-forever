@@ -2,6 +2,7 @@
 
 All notable changes are listed here from newest to oldest.
 
+0.10.5 - Place Eldritch Horizon below Stone Age; Move Eldritch Horizon above Stone Age; Complete Eldritch Horizon validation; Add Eldritch Horizon game data  
 0.10.4 - Document app modes; Update agents guidance; Add repository agent guide  
 0.10.3 - Pin exported skill grid columns; Clean up exported sheet skill wrap styles; Wrap long exported skill names; Revert in-app sheet skill sizing; Fix original sheet skill sizing; Increase sheet skill sizing  
 0.10.2 - Update app version to 0.10.1  
